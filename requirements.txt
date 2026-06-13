@@ -1,0 +1,13 @@
+pandas
+numpy
+scikit-learn
+joblib
+fastapi
+uvicorn
+pydantic
+beautifulsoup4
+httpx
+pypdf
+python-docx
+python-multipart
+

@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PitchFit India | Freelance Proposal Ranker & Optimizer</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo">
+            <span class="logo-accent">PITCH</span>FIT <span class="logo-country">INDIA</span>
+        </div>
+        <div class="header-status">
+            <span class="status-dot"></span>
+            <span id="model-status">Model status: Loading...</span>
+        </div>
+    </header>
+
+    <main class="app-container">
+        <!-- Left Column: Inputs -->
+        <section class="input-panel">
+            <div class="panel-header">
+                <h2>Evaluate & Optimize Your Pitch</h2>
+                <p>Input your profile and target job details below, or load a preset template to see how the model behaves.</p>
+                
+                <!-- Quick templates for easy testing -->
+                <div class="template-selector">
+                    <label for="template-select">Configuration Mode:</label>
+                    <select id="template-select" onchange="loadTemplate()">
+                        <option value="">-- Choose a configuration --</option>
+                        <option value="clear">Clear Form (Write Custom Profile & Job)</option>
+                        <option value="high_match">React Developer - Ideal Match (Bengaluru Startup, ₹40k Budget)</option>
+                        <option value="low_match">Python ML Developer vs. Designer Profile (Mismatched Skills)</option>
+                        <option value="overpriced">React Developer - Overpriced Proposal (₹95k Bid vs. ₹40k Budget)</option>
+                        <option value="short_generic">SEO Copywriter - Short Generic Proposal (Mumbai Agency)</option>
+                        <option value="data_analyst">Data Analyst - High Match (Bangalore Retail Dashboard, ₹50k Budget)</option>
+                        <option value="ui_ux">UI/UX Designer - High Match (Farmer Mobile App, ₹25k Budget)</option>
+                        <option value="poor_pitch">Flutter Developer - Good Skills but Lazy Proposal (₹80k Budget)</option>
+                        <option value="quantum_baker">Quantum Baker (Extreme Mismatch - ₹50k Bid vs. ₹1.5k Budget)</option>
+                        <option value="bhai_slang">Delhi Bhai Dev (Colloquial Hinglish React Pitch, ₹35k Bid)</option>
+                        <option value="overpriced_100x">100x Overpriced Bid (₹5L Bid vs. ₹5k Budget)</option>
+                        <option value="gibberish">Keyboard Mash & Gibberish (₹9.9L Bid vs. ₹1 Budget)</option>
+                        <option value="typing_scam">🚨 Alert: Telegram Typing Scam (₹999 Deposit, Free Website Domain)</option>
+                    </select>
+                </div>
+            </div>
+
+            <form id="evaluation-form" onsubmit="evaluateProposal(event)">
+                <!-- Card 1: Job Posting Details -->
+                <div class="input-card">
+                    <div class="card-title">
+                        <span class="card-num">1</span>
+                        <h3>Job Posting Details</h3>
+                    </div>
+                    
+                    <!-- Automated Job Ingestion -->
+                    <div class="import-section">
+                        <p class="field-instruction">Paste the full job listing text below to auto-extract details:</p>
+                        <div class="fallback-paste-area" style="display: flex; flex-direction: column; gap: 8px;">
+                            <textarea id="job_fallback_text" placeholder="Copy-paste the full job description text or HTML here..."></textarea>
+                            <button type="button" class="fallback-parse-btn" id="job-fallback-parse-btn" onclick="importJobFromRawText()">Parse Job Text</button>
+                        </div>
+                        <div class="import-status hidden" id="job-import-status"></div>
+                    </div>
+
+                    <p class="field-instruction">Or write/customize the job listing details manually below:</p>
+                    <div class="form-group">
+                        <label for="job_title">Job Title</label>
+                        <input type="text" id="job_title" required placeholder="e.g., React Developer for Mumbai E-Commerce Brand">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="job_budget">Budget (₹)</label>
+                            <input type="number" id="job_budget" required min="1" placeholder="e.g., 40000">
+                        </div>
+                        <div class="form-group">
+                            <label for="job_skills">Required Skills (Comma-separated)</label>
+                            <input type="text" id="job_skills" required placeholder="e.g., React, JavaScript, HTML, CSS, Tailwind">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="company_name">Company Name</label>
+                            <input type="text" id="company_name" placeholder="e.g., Razorpay (optional)">
+                        </div>
+                        <div class="form-group">
+                            <label for="company_url">Company Website URL</label>
+                            <input type="url" id="company_url" placeholder="e.g., razorpay.com (optional)">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="job_description">Job Description</label>
+                        <textarea id="job_description" required rows="4" placeholder="Enter the full client job description or expectations..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Card 2: Freelancer Profile -->
+                <div class="input-card">
+                    <div class="card-title">
+                        <span class="card-num">2</span>
+                        <h3>Your Freelancer Profile</h3>
+                    </div>
+                    
+                    <!-- Automated Profile Ingestion -->
+                    <div class="import-section">
+                        <div class="file-upload-wrapper">
+                            <label class="file-upload-label" for="resume_file_input">
+                                <span id="file-upload-text">📄 Import from Resume (PDF / DOCX)</span>
+                                <input type="file" id="resume_file_input" accept=".pdf,.docx" onchange="importProfileFromFile()">
+                            </label>
+                        </div>
+                        <div class="import-fallback-link-wrapper">
+                            <span class="import-toggle-link" id="profile-toggle-link" onclick="toggleProfileFallback()">Or paste raw profile text directly to parse</span>
+                        </div>
+                        <div class="fallback-paste-area hidden" id="profile-fallback-area">
+                            <textarea id="profile_fallback_text" placeholder="Paste copy-pasted bio or resume text here..."></textarea>
+                            <button type="button" class="fallback-parse-btn" id="profile-fallback-parse-btn" onclick="importProfileFromRawText()">Parse Text</button>
+                        </div>
+                        <div class="import-status hidden" id="profile-import-status"></div>
+                    </div>
+
+                    <p class="field-instruction">Or write/customize your profile details manually below:</p>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="freelancer_rate">Your Bid / Rate (₹)</label>
+                            <input type="number" id="freelancer_rate" required min="1" placeholder="e.g., 35000">
+                        </div>
+                        <div class="form-group">
+                            <label for="freelancer_rating">Rating (1.0 - 5.0)</label>
+                            <input type="number" id="freelancer_rating" required step="0.1" min="1" max="5" placeholder="e.g., 4.9">
+                        </div>
+                        <div class="form-group">
+                            <label for="freelancer_jss">Job Success Score (%)</label>
+                            <input type="number" id="freelancer_jss" required min="1" max="100" placeholder="e.g., 98">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="freelancer_skills">Your Skills (Comma-separated)</label>
+                        <input type="text" id="freelancer_skills" required placeholder="e.g., React, JavaScript, CSS, HTML, Node.js">
+                    </div>
+                    <div class="form-group">
+                        <label for="freelancer_bio">Your Profile Bio / About Me</label>
+                        <textarea id="freelancer_bio" required rows="3" placeholder="Write a short summary of your background, experience, and certifications..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Card 3: Proposal Cover Letter -->
+                <div class="input-card">
+                    <div class="card-title">
+                        <span class="card-num">3</span>
+                        <h3>Proposal Cover Letter</h3>
+                    </div>
+                    <p class="field-instruction">Draft your cover letter/pitch. Include details that address the job posting directly.</p>
+                    <div class="form-group">
+                        <label for="proposal_text">Cover Letter Draft</label>
+                        <textarea id="proposal_text" required rows="8" placeholder="Write your pitch to the client here..."></textarea>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="submit-btn" id="submit-btn" onclick="submitMode = 'single'">
+                        <span>Analyze Pitch</span>
+                        <div class="btn-loader" id="btn-loader"></div>
+                    </button>
+                    <button type="submit" class="submit-btn secondary-btn-action" id="compare-btn" onclick="submitMode = 'competitors'">
+                        <span>Compare with Competitors</span>
+                        <div class="btn-loader" id="compare-loader"></div>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Right Column: Diagnostics & Output -->
+        <section class="output-panel">
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-icon">⚡</div>
+                <h3>Diagnostic Insights Ready</h3>
+                <p>Fill out your profile and job details on the left, then click 'Analyze' to evaluate your probability of winning the contract.</p>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading-state hidden" id="loading-state">
+                <div class="spinner"></div>
+                <h3>Evaluating alignment...</h3>
+                <p>Running inputs through the trained machine learning model.</p>
+            </div>
+
+            <!-- Result State -->
+            <div class="results-state hidden" id="results-state">
+                <div class="results-header">
+                    <h3>Analysis Dashboard</h3>
+                    <button class="reset-btn" onclick="resetResults()">Clear</button>
+                </div>
+
+                <!-- Tabs bar for individual vs competitor view -->
+                <div class="tabs-bar">
+                    <button class="tab-btn active" id="tab-btn-individual" type="button" onclick="switchTab('individual')">Individual Fit</button>
+                    <button class="tab-btn" id="tab-btn-competitors" type="button" onclick="switchTab('competitors')" disabled>Competitor Leaderboard</button>
+                </div>
+
+                <!-- Individual Fit Tab Content -->
+                <div class="tab-content" id="tab-individual">
+                    <!-- Score Radial Gauge -->
+                    <div class="score-card">
+                        <div class="gauge-wrapper">
+                            <svg viewBox="0 0 100 100" class="gauge">
+                                <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+                                <circle class="gauge-fill" id="gauge-fill" cx="50" cy="50" r="45" style="stroke-dashoffset: 282;"></circle>
+                            </svg>
+                            <div class="gauge-text">
+                                <span id="score-percentage">0.0%</span>
+                                <span class="score-label">Win Probability</span>
+                            </div>
+                        </div>
+                        <div class="score-status" id="score-status-text">Good Fit</div>
+                    </div>
+
+                    <!-- Sub-Scores (Progress Bars) -->
+                    <div class="sub-scores-card">
+                        <h4>Alignment Metrics</h4>
+                        
+                        <div class="score-metric">
+                            <div class="metric-info">
+                                <span>Skill Overlap</span>
+                                <span id="score-skills">0%</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="fill-skills" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="score-metric">
+                            <div class="metric-info">
+                                <span>Pricing Match</span>
+                                <span id="score-pricing">0%</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="fill-pricing" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="score-metric">
+                            <div class="metric-info">
+                                <span>Semantic Alignment</span>
+                                <span id="score-relevance">0%</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="fill-relevance" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skill Keyword Badge Tracker -->
+                    <div class="keywords-card">
+                        <h4>Keyword Check in Proposal</h4>
+                        <p class="section-subtitle">Did you mention the required job skills in your pitch?</p>
+                        <div class="badges-container" id="keyword-badges">
+                            <!-- Badges dynamically injected -->
+                        </div>
+                    </div>
+
+                    <!-- Candidate Strengths -->
+                    <div class="analysis-card strengths-card-ui hidden" id="strengths-card-ui">
+                        <h4>Candidate Strengths</h4>
+                        <ul class="analysis-list" id="strengths-list">
+                            <!-- Injected -->
+                        </ul>
+                    </div>
+
+                    <!-- Critical Gaps -->
+                    <div class="analysis-card gaps-card-ui hidden" id="gaps-card-ui">
+                        <h4>Critical Gaps</h4>
+                        <ul class="analysis-list" id="gaps-list">
+                            <!-- Injected -->
+                        </ul>
+                    </div>
+
+                    <!-- Pricing Sanity Scan -->
+                    <div class="analysis-card pricing-card-ui hidden" id="pricing-card-ui">
+                        <h4>Pricing Sanity Scan</h4>
+                        <div class="pricing-eval-row">
+                            <span class="pricing-badge" id="pricing-badge">COMPETITIVE</span>
+                            <span class="pricing-notes-text" id="pricing-notes-text"></span>
+                        </div>
+                    </div>
+
+                    <!-- Company Legitimacy Scan -->
+                    <div class="analysis-card legitimacy-card-ui hidden" id="legitimacy-card-ui">
+                        <h4>Company Legitimacy & Fraud Audit</h4>
+                        <div class="legitimacy-eval-row">
+                            <div class="risk-badge-wrapper">
+                                <span class="risk-badge" id="risk-badge">LOW RISK</span>
+                                <span class="risk-score-text" id="risk-score-text">Legitimacy Score: 100%</span>
+                            </div>
+                            <p class="legitimacy-notes-text" id="legitimacy-notes-text">No suspicious triggers identified in this job post.</p>
+                        </div>
+                        
+                        <div class="red-flags-section hidden" id="red-flags-section">
+                            <h5>Security Warnings & Red Flags</h5>
+                            <ul class="red-flags-list" id="red-flags-list">
+                                <!-- Injected red flags -->
+                            </ul>
+                        </div>
+                        
+                        <details class="legitimacy-details">
+                            <summary>View DNS & Web Verification Notes</summary>
+                            <ul class="verification-notes-list" id="verification-notes-list">
+                                <!-- Injected verification notes -->
+                            </ul>
+                        </details>
+                    </div>
+
+                    <!-- Actionable Checklist -->
+                    <div class="suggestions-card">
+                        <h4>Actionable Improvements</h4>
+                        <ul class="suggestions-list" id="suggestions-list">
+                            <!-- List items dynamically injected -->
+                        </ul>
+                    </div>
+                    
+                    <!-- Technical Stats (Collapsible) -->
+                    <details class="tech-details">
+                        <summary>View Raw ML Features</summary>
+                        <div class="tech-stats-grid">
+                            <div class="stat-box">
+                                <span class="stat-name">Text Cosine Similarity</span>
+                                <span class="stat-val" id="stat-similarity">0.000</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-name">Rate/Budget Ratio</span>
+                                <span class="stat-val" id="stat-rate-ratio">0.00</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-name">Word Count</span>
+                                <span class="stat-val" id="stat-words">0</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-name">Keyword Match Ratio</span>
+                                <span class="stat-val" id="stat-keyword-ratio">0.0%</span>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Competitor Leaderboard Tab Content -->
+                <div class="tab-content hidden" id="tab-competitors">
+                    <div class="competitor-summary-card">
+                        <div class="rank-circle-wrapper">
+                            <div class="rank-circle">
+                                <span id="comp-rank-number">#1</span>
+                                <span class="rank-total">of 5</span>
+                            </div>
+                        </div>
+                        <div class="rank-text">
+                            <h4>Relative Win Probability: <span id="comp-relative-prob">0.0%</span></h4>
+                            <p class="section-subtitle-comp">Your calculated probability of winning the contract against the matched candidates.</p>
+                        </div>
+                    </div>
+
+                    <div class="info-callout">
+                        <strong>Relative Win Probability vs. Fit Score:</strong> Your standalone fit score evaluates your pitch in isolation. This <strong>Relative Win Probability</strong> represents your percentage share of winning the contract when compared directly against the other 4 matched applicants in this specific pool.
+                    </div>
+                    
+                    <div class="leaderboard-table-wrapper">
+                        <table class="leaderboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Name</th>
+                                    <th>Rate (₹)</th>
+                                    <th>Rating</th>
+                                    <th>JSS</th>
+                                    <th>Overlap</th>
+                                    <th>Fit Score</th>
+                                    <th>Share</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboard-body">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="competitive-insights-card">
+                        <h4>Market Comparison & Insights</h4>
+                        <ul class="suggestions-list" id="insights-list">
+                            <!-- Dynamic list items -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Templates Script Data -->
+    <script>
+        const PRESETS = {
+            high_match: {
+                job_title: "React Developer for Mumbai D2C E-Commerce",
+                job_budget: 40000,
+                job_skills: "React, JavaScript, HTML, CSS, Tailwind",
+                job_description: "We need an experienced React developer to build an e-commerce storefront for our Mumbai-based D2C brand. Must have experience with React, Tailwind CSS, and API integration. Looking for clean code and responsive mobile design.",
+                freelancer_rate: 35000,
+                freelancer_rating: 4.9,
+                freelancer_jss: 98,
+                freelancer_skills: "React, JavaScript, CSS, HTML, Node.js, Git, Tailwind",
+                freelancer_bio: "Hey, I'm Rohan. I'm a frontend engineer based in Bengaluru with about 4 years of experience building web applications. I've worked closely with early-stage D2C startups to deliver clean, fast React code. Proficient in React, Tailwind, and Node.js.",
+                proposal_text: "Hey Mumbai D2C Team,\n\nSaw your posting for a React developer to build out the e-commerce storefront. I actually worked on a similar storefront layout last year for a retail brand where we optimized page loads using Tailwind CSS and built interactive product grids in React.\n\nI see you need Tailwind—I use it for almost all my projects to keep CSS bundles small and pixel-perfect. I'm comfortable delivering this within your ₹40,000 budget.\n\nYou can check out some of my past storefront work here: github.com/rohan-dev.\n\nLet me know if you'd like to jump on a quick call this week to talk about the product layouts and API details.\n\nBest,\nRohan",
+                company_name: "Razorpay",
+                company_url: "razorpay.com"
+            },
+            low_match: {
+                job_title: "Python Machine Learning Developer (Agri-tech)",
+                job_budget: 150000,
+                job_skills: "Python, Machine Learning, Pandas, Scikit-Learn",
+                job_description: "Looking for an ML expert to help build a crop yield predictive model using soil and weather data. Must be proficient in Python, Scikit-learn, and Pandas.",
+                freelancer_rate: 120000,
+                freelancer_rating: 4.2,
+                freelancer_jss: 82,
+                freelancer_skills: "Figma, Adobe XD, Wireframing, SaaS Design",
+                freelancer_bio: "Hi, I'm Priya. I'm a UI/UX designer based in Mumbai. I create user interfaces, wireframes, and design systems for web and mobile dashboards using Figma.",
+                proposal_text: "Hi, I saw your job post about crop yield models. I am a professional UI/UX designer and I can help you design clean, modern Figma screen layouts and wireframes for your application so it looks great. Please check my profile portfolio and let me know if we can discuss. Thanks!",
+                company_name: "AgriTech Solutions",
+                company_url: "agritechsolutions.co.in"
+            },
+            overpriced: {
+                job_title: "React Developer for Mumbai D2C E-Commerce",
+                job_budget: 40000,
+                job_skills: "React, JavaScript, HTML, CSS, Tailwind",
+                job_description: "We need an experienced React developer to build an e-commerce storefront for our Mumbai-based D2C brand. Must have experience with React, Tailwind CSS, and API integration. Looking for clean code and responsive mobile design.",
+                freelancer_rate: 95000,
+                freelancer_rating: 4.9,
+                freelancer_jss: 98,
+                freelancer_skills: "React, JavaScript, CSS, HTML, Node.js, Git, Tailwind",
+                freelancer_bio: "Hey, I'm Rohan. I'm a frontend engineer based in Bengaluru with about 4 years of experience building web applications. I've worked closely with early-stage D2C startups to deliver clean, fast React code. Proficient in React, Tailwind, and Node.js.",
+                proposal_text: "Hey Mumbai D2C Team,\n\nSaw your posting for a React developer to build out the e-commerce storefront. I actually worked on a similar storefront layout last year for a retail brand where we optimized page loads using Tailwind CSS and built interactive product grids in React.\n\nI see you need Tailwind—I use it for almost all my projects to keep CSS bundles small and pixel-perfect. I'm comfortable delivering this. Here is a link to my portfolio: github.com/rohan-dev.\n\nLet me know if you'd like to jump on a quick call this week to talk about the product layouts and API details.\n\nBest,\nRohan",
+                company_name: "Razorpay",
+                company_url: "razorpay.com"
+            },
+            short_generic: {
+                job_title: "SEO Blog Writer for Indian Fintech Startup",
+                job_budget: 15000,
+                job_skills: "SEO, Copywriting, Blog Writing, Keyword Research",
+                job_description: "Looking for an Indian content writer to produce 4 high-quality SEO-optimized articles per month about personal finance, taxation (GST/ITR), and mutual funds.",
+                freelancer_rate: 12000,
+                freelancer_rating: 4.5,
+                freelancer_jss: 92,
+                freelancer_skills: "SEO, Copywriting, Blog Writing, Editing",
+                freelancer_bio: "I'm Sneha, a freelance content writer based in Delhi. I specialize in writing engaging, research-backed articles and blog posts to help brands build an organic audience.",
+                proposal_text: "Dear hiring manager, I am applying for this copywriting job. I have all the required skills listed in your post. I am very hardworking, dedicated, and will finish the work on time. Please check my profile bio and hire me. Waiting for your reply.",
+                company_name: "Delhi Fintech Agency",
+                company_url: "delhifintech.in"
+            },
+            data_analyst: {
+                job_title: "Data Analyst for Bangalore Retail Dashboard",
+                job_budget: 50000,
+                job_skills: "SQL, Data Visualization, Tableau, Pandas, Excel",
+                job_description: "We need a freelance data analyst to clean our retail sales data in SQL and build interactive Tableau dashboards for our executive team based in Bangalore.",
+                freelancer_rate: 45000,
+                freelancer_rating: 4.8,
+                freelancer_jss: 95,
+                freelancer_skills: "SQL, Tableau, Data Visualization, Python, Pandas, Excel",
+                freelancer_bio: "Hi, I'm Aditya. I'm a data analyst with 3+ years of experience wrangling datasets, writing complex SQL queries, and designing interactive dashboards in Tableau and PowerBI. BTech from NIT.",
+                proposal_text: "Hey, I saw your post looking for a data analyst to build retail dashboards. I have solid experience cleaning retail transactional data in SQL and setting up executive Tableau dashboards.\n\nFor your sales data, I'll write clean SQL queries to structure the metrics (sales growth, store performance, etc.) and build a Tableau story that is clean and interactive. I've done this for local logistics and e-commerce projects.\n\nI can complete this within your ₹50,000 budget. My SQL/Tableau code repos are here: github.com/aditya-data. Let me know if we can chat about your schema. Thanks, Aditya.",
+                company_name: "Bangalore Retail Data",
+                company_url: "bangaloreretail.com"
+            },
+            ui_ux: {
+                job_title: "Mobile App UI/UX Designer for Farmer App",
+                job_budget: 25000,
+                job_skills: "Figma, Wireframing, Prototyping, User Research",
+                job_description: "Looking for a designer to create simple screens for a mobile app helping farmers check local crop prices. Must design simple, intuitive flows for basic users.",
+                freelancer_rate: 22000,
+                freelancer_rating: 4.7,
+                freelancer_jss: 94,
+                freelancer_skills: "Figma, Wireframing, Prototyping, User Research, Mobile UI",
+                freelancer_bio: "I'm Tanvi, a UI/UX designer based in Pune. I focus on creating simple, accessible digital experiences for mobile and web apps. Extensive experience with wireframing in Figma.",
+                proposal_text: "Hello,\n\nI read your posting for a farmer-facing mobile app designer. This is a very interesting challenge because the UI needs to be highly accessible and simple for users who might not be tech-savvy.\n\nI have experience designing simplified workflows and mobile UI layouts in Figma. I'd start by creating basic wireframes to establish the crop-price check flow before moving to final Figma screens.\n\nMy bid is ₹22,000, which is well within your budget. You can see my design portfolio here: behance.net/tanvi-designs.\n\nWould love to discuss what languages and target screens you are prioritizing. Regards, Tanvi.",
+                company_name: "FarmTech Mobile",
+                company_url: "farmtech.org"
+            },
+            poor_pitch: {
+                job_title: "Flutter App Developer for UPI & Paytm Integration",
+                job_budget: 80000,
+                job_skills: "Flutter, Dart, Firebase, API Integration, UPI Integration",
+                job_description: "We are building a delivery app and need a skilled Flutter developer. Must know State Management, Firebase integration, and local Indian payment gateway APIs like Razorpay or Paytm.",
+                freelancer_rate: 75000,
+                freelancer_rating: 4.6,
+                freelancer_jss: 92,
+                freelancer_skills: "Flutter, Dart, Firebase, Java, Android, API Integration",
+                freelancer_bio: "Self-taught Flutter developer from Chennai. Built multiple local delivery and fintech integrations using Razorpay and UPI intent flows.",
+                proposal_text: "Hi, I can do your delivery app payment gateway. I will write Dart clean code.",
+                company_name: "Payment Gateway Labs",
+                company_url: "gatewaylabs.in"
+            },
+            quantum_baker: {
+                job_title: "Logo Designer for Local Bakery",
+                job_budget: 1500,
+                job_skills: "Figma, Adobe Illustrator, Logo Design",
+                job_description: "We need a clean logo designed in Figma or Illustrator for our new bakery shop in Pune. Needs to look professional and welcoming.",
+                freelancer_rate: 50000,
+                freelancer_rating: 5.0,
+                freelancer_jss: 99,
+                freelancer_skills: "Quantum Physics, Qiskit, Python, Cryogenics, Superconductors",
+                freelancer_bio: "I am a PhD candidate in Quantum Computing from IISc Bengaluru. Expert in writing quantum algorithms using Python and cooling superconductors to 0.01 Kelvin.",
+                proposal_text: "Hello client, I see you need a logo for a bakery. While I don't design logos, I can write a Python script on a IBM quantum computer to simulate the molecular structure of your bread dough at near absolute zero. This will optimize your baking temperature. Please hire me. Best, Scientist.",
+                company_name: "Pune Bakeries Ltd",
+                company_url: "punebakeries.co.in"
+            },
+            bhai_slang: {
+                job_title: "React Developer for Mumbai D2C E-Commerce",
+                job_budget: 40000,
+                job_skills: "React, JavaScript, HTML, CSS, Tailwind",
+                job_description: "We need an experienced React developer to build an e-commerce storefront for our Mumbai-based D2C brand. Must have experience with React, Tailwind CSS, and API integration.",
+                freelancer_rate: 35000,
+                freelancer_rating: 4.8,
+                freelancer_jss: 95,
+                freelancer_skills: "React, JavaScript, CSS, HTML, Tailwind",
+                freelancer_bio: "Hey, I'm Rohan. I'm a frontend engineer based in Delhi. BTech. React and CSS are my bread and butter.",
+                proposal_text: "Bhai, saw your e-commerce storefront job. Budget of ₹40k is decent, deal lock karein? I am expert in React and Node.js. E-commerce site to baaye hath ka khel hai. Tailwind and React CSS files clean rakhta hoon. Check my work: github.com/delhidev. Let's catch up on call. Cheers!"
+            },
+            overpriced_100x: {
+                job_title: "SEO Blog Writer for Indian Fintech Startup",
+                job_budget: 5000,
+                job_skills: "SEO, Copywriting, Blog Writing",
+                job_description: "Looking for an Indian content writer to produce 4 high-quality SEO-optimized articles per month about personal finance.",
+                freelancer_rate: 500000,
+                freelancer_rating: 4.9,
+                freelancer_jss: 98,
+                freelancer_skills: "SEO, Copywriting, Blog Writing",
+                freelancer_bio: "I am a senior finance writer based in Mumbai. I write high-ranking financial blogs.",
+                proposal_text: "Hello, I will write the 4 high-quality articles about mutual funds and taxation. I write engaging, research-backed blogs. I have attached my past articles. Let's discuss."
+            },
+            gibberish: {
+                job_title: "asdfasdfasdf",
+                job_budget: 1,
+                job_skills: "xyz",
+                job_description: "xyz qwerty 123",
+                freelancer_rate: 999999,
+                freelancer_rating: 1.0,
+                freelancer_jss: 10,
+                freelancer_skills: "abc",
+                freelancer_bio: "lorem ipsum dolor sit amet",
+                proposal_text: "bla bla bla lorem ipsum asdfasdf"
+            },
+            typing_scam: {
+                job_title: "Work From Home PDF to Word Typing Job",
+                job_budget: 35000,
+                job_skills: "Typing, Microsoft Word, Data Entry, Copy-Paste",
+                job_description: "We are urgently hiring for home typing job. Earn ₹3000 to ₹5000 daily for just 2 hours of simple copy-paste work. Requirements: PDF files typing to Microsoft Word documents. No experience required. Students and house wives are welcome. A refundable security deposit of ₹999 is required for portal registration and training materials. Contact our HR manager directly on Telegram @hr_typing_desk to start your interview.",
+                freelancer_rate: 30000,
+                freelancer_rating: 4.8,
+                freelancer_jss: 95,
+                freelancer_skills: "React, Node.js, Python, SQL",
+                freelancer_bio: "Frontend engineer who specializes in React and backend services.",
+                proposal_text: "Hi, I am interested in this simple typing job. I will write and type the documents carefully. Please hire me.",
+                company_name: "Online Work Hub Ltd",
+                company_url: "http://workfromhomefree.host.com"
+            }
+        };
+
+        function loadTemplate() {
+            const val = document.getElementById("template-select").value;
+            if (val === "clear") {
+                document.getElementById("job_title").value = "";
+                document.getElementById("job_budget").value = "";
+                document.getElementById("job_skills").value = "";
+                document.getElementById("job_description").value = "";
+                
+                document.getElementById("freelancer_rate").value = "";
+                document.getElementById("freelancer_rating").value = "";
+                document.getElementById("freelancer_jss").value = "";
+                document.getElementById("freelancer_skills").value = "";
+                document.getElementById("freelancer_bio").value = "";
+                
+                document.getElementById("proposal_text").value = "";
+                resetResults();
+                return;
+            }
+            if (!val || !PRESETS[val]) return;
+            const data = PRESETS[val];
+            
+            document.getElementById("job_title").value = data.job_title;
+            document.getElementById("job_budget").value = data.job_budget;
+            document.getElementById("job_skills").value = data.job_skills;
+            document.getElementById("job_description").value = data.job_description;
+            
+            document.getElementById("freelancer_rate").value = data.freelancer_rate;
+            document.getElementById("freelancer_rating").value = data.freelancer_rating;
+            document.getElementById("freelancer_jss").value = data.freelancer_jss;
+            document.getElementById("freelancer_skills").value = data.freelancer_skills;
+            document.getElementById("freelancer_bio").value = data.freelancer_bio;
+            
+            document.getElementById("proposal_text").value = data.proposal_text;
+        }
+
+        async function checkModelStatus() {
+            const statusEl = document.getElementById("model-status");
+            try {
+                const res = await fetch("/api/evaluate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        job_title: "test", job_description: "test", job_skills: "test", job_budget: 10,
+                        freelancer_skills: "test", freelancer_bio: "test", freelancer_rate: 10,
+                        freelancer_rating: 5, freelancer_jss: 1, proposal_text: "test"
+                    })
+                });
+                
+                if (res.ok) {
+                    statusEl.innerText = "Model status: Ready";
+                    statusEl.parentElement.classList.add("ready");
+                } else {
+                    const err = await res.json();
+                    if (err.detail && err.detail.includes("not loaded")) {
+                        statusEl.innerText = "Model status: Model not trained";
+                    } else {
+                        statusEl.innerText = "Model status: Error";
+                    }
+                    statusEl.parentElement.classList.remove("ready");
+                }
+            } catch (e) {
+                statusEl.innerText = "Model status: Backend offline";
+                statusEl.parentElement.classList.remove("ready");
+            }
+        }
+
+        let submitMode = 'single';
+
+        async function evaluateProposal(event) {
+            event.preventDefault();
+            if (submitMode === 'single') {
+                await runIndividualAnalysis();
+            } else {
+                await runCompetitorAnalysis();
+            }
+        }
+
+        async function runIndividualAnalysis() {
+            const submitBtn = document.getElementById("submit-btn");
+            const btnLoader = document.getElementById("btn-loader");
+            const emptyState = document.getElementById("empty-state");
+            const loadingState = document.getElementById("loading-state");
+            const resultsState = document.getElementById("results-state");
+            
+            submitBtn.disabled = true;
+            btnLoader.style.display = "block";
+            
+            emptyState.classList.add("hidden");
+            loadingState.classList.remove("hidden");
+            resultsState.classList.add("hidden");
+            
+            const payload = getFormPayload();
+            
+            try {
+                const response = await fetch("/api/evaluate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || "Server error occurred");
+                }
+                
+                const data = await response.json();
+                renderResults(data, payload);
+                await runLegitimacyScan();
+                
+                // Disable competitors tab as it is outdated now
+                document.getElementById("tab-btn-competitors").disabled = true;
+                switchTab('individual');
+                
+            } catch (e) {
+                alert("Error analyzing proposal: " + e.message);
+                resetResults();
+            } finally {
+                submitBtn.disabled = false;
+                btnLoader.style.display = "none";
+                loadingState.classList.add("hidden");
+            }
+        }
+
+        async function runCompetitorAnalysis() {
+            const compareBtn = document.getElementById("compare-btn");
+            const compareLoader = document.getElementById("compare-loader");
+            const emptyState = document.getElementById("empty-state");
+            const loadingState = document.getElementById("loading-state");
+            const resultsState = document.getElementById("results-state");
+            
+            compareBtn.disabled = true;
+            compareLoader.style.display = "inline-block";
+            
+            emptyState.classList.add("hidden");
+            loadingState.classList.remove("hidden");
+            resultsState.classList.add("hidden");
+            
+            const payload = getFormPayload();
+            
+            try {
+                const response = await fetch("/api/evaluate-competitors", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || "Server error occurred");
+                }
+                
+                const data = await response.json();
+                
+                // First evaluate user individually to fill individual tab stats
+                const indResponse = await fetch("/api/evaluate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (indResponse.ok) {
+                    const indData = await indResponse.json();
+                    renderResults(indData, payload);
+                }
+                await runLegitimacyScan();
+                
+                renderCompetitorResults(data, payload);
+                
+            } catch (e) {
+                alert("Error running competitor analysis: " + e.message);
+                resetResults();
+            } finally {
+                compareBtn.disabled = false;
+                compareLoader.style.display = "none";
+                loadingState.classList.add("hidden");
+            }
+        }
+
+        function getFormPayload() {
+            return {
+                job_title: document.getElementById("job_title").value,
+                job_description: document.getElementById("job_description").value,
+                job_skills: document.getElementById("job_skills").value,
+                job_budget: parseFloat(document.getElementById("job_budget").value),
+                freelancer_skills: document.getElementById("freelancer_skills").value,
+                freelancer_bio: document.getElementById("freelancer_bio").value,
+                freelancer_rate: parseFloat(document.getElementById("freelancer_rate").value),
+                freelancer_rating: parseFloat(document.getElementById("freelancer_rating").value),
+                freelancer_jss: parseFloat(document.getElementById("freelancer_jss").value) / 100.0,
+                proposal_text: document.getElementById("proposal_text").value
+            };
+        }
+
+        function renderResults(data, payload) {
+            const resultsState = document.getElementById("results-state");
+            resultsState.classList.remove("hidden");
+            
+            const prob = data.success_probability;
+            document.getElementById("score-percentage").innerText = prob + "%";
+            
+            const strokeOffset = 282 - (282 * (prob / 100.0));
+            const fillCircle = document.getElementById("gauge-fill");
+            fillCircle.style.strokeDashoffset = strokeOffset;
+            
+            const statusTextEl = document.getElementById("score-status-text");
+            statusTextEl.innerText = prob >= 75 ? "Excellent Match" : prob >= 50 ? "Average Match" : "Poor Match";
+            
+            statusTextEl.className = "score-status";
+            if (prob >= 75) statusTextEl.classList.add("match-high");
+            else if (prob >= 50) statusTextEl.classList.add("match-med");
+            else statusTextEl.classList.add("match-low");
+            
+            animateProgressBar("fill-skills", "score-skills", data.scores.skills);
+            animateProgressBar("fill-pricing", "score-pricing", data.scores.pricing);
+            animateProgressBar("fill-relevance", "score-relevance", data.scores.relevance);
+            
+            const requiredSkills = payload.job_skills.split(",").map(s => s.trim()).filter(Boolean);
+            const proposalLower = payload.proposal_text.toLowerCase();
+            const badgeContainer = document.getElementById("keyword-badges");
+            badgeContainer.innerHTML = "";
+            
+            requiredSkills.forEach(skill => {
+                const isFound = proposalLower.includes(skill.toLowerCase());
+                const badge = document.createElement("span");
+                badge.className = `badge ${isFound ? "badge-success" : "badge-neutral"}`;
+                badge.innerHTML = `${isFound ? "✓" : "✗"} ${skill}`;
+                badgeContainer.appendChild(badge);
+            });
+            
+            // Populate Candidate Strengths
+            const strengthsCard = document.getElementById("strengths-card-ui");
+            const strengthsList = document.getElementById("strengths-list");
+            strengthsList.innerHTML = "";
+            if (data.analysis && data.analysis.strengths && data.analysis.strengths.length > 0) {
+                data.analysis.strengths.forEach(str => {
+                    const li = document.createElement("li");
+                    li.className = "analysis-item strength-item";
+                    li.innerHTML = `<span class="bullet-icon">✓</span> <span>${str}</span>`;
+                    strengthsList.appendChild(li);
+                });
+                strengthsCard.classList.remove("hidden");
+            } else {
+                strengthsCard.classList.add("hidden");
+            }
+
+            // Populate Critical Gaps
+            const gapsCard = document.getElementById("gaps-card-ui");
+            const gapsList = document.getElementById("gaps-list");
+            gapsList.innerHTML = "";
+            if (data.analysis && data.analysis.gaps && data.analysis.gaps.length > 0) {
+                data.analysis.gaps.forEach(gap => {
+                    const li = document.createElement("li");
+                    li.className = "analysis-item gap-item";
+                    li.innerHTML = `<span class="bullet-icon">✗</span> <span>${gap}</span>`;
+                    gapsList.appendChild(li);
+                });
+                gapsCard.classList.remove("hidden");
+            } else {
+                gapsCard.classList.add("hidden");
+            }
+
+            // Populate Pricing Sanity Scan
+            const pricingCard = document.getElementById("pricing-card-ui");
+            const pricingBadge = document.getElementById("pricing-badge");
+            const pricingNotesText = document.getElementById("pricing-notes-text");
+            if (data.analysis && data.analysis.pricing_evaluation) {
+                const evalType = data.analysis.pricing_evaluation;
+                pricingBadge.innerText = evalType.replace("_", " ");
+                pricingBadge.className = `pricing-badge badge-eval-${evalType.toLowerCase()}`;
+                pricingNotesText.innerText = data.analysis.pricing_notes || "";
+                pricingCard.classList.remove("hidden");
+            } else {
+                pricingCard.classList.add("hidden");
+            }
+
+            const suggestionsList = document.getElementById("suggestions-list");
+            suggestionsList.innerHTML = "";
+            const recs = (data.analysis && data.analysis.recommendations) || [];
+            recs.forEach(suggestion => {
+                const li = document.createElement("li");
+                
+                if (suggestion.includes("missing these required skills") || suggestion.includes("significantly higher") || suggestion.includes("Lower your rate")) {
+                    li.className = "sugg-item sugg-warning";
+                } else if (suggestion.includes("excellent")) {
+                    li.className = "sugg-item sugg-success";
+                } else {
+                    li.className = "sugg-item sugg-info";
+                }
+                
+                li.innerText = suggestion;
+                suggestionsList.appendChild(li);
+            });
+            
+            document.getElementById("stat-similarity").innerText = data.metrics.similarity.toFixed(3);
+            document.getElementById("stat-rate-ratio").innerText = data.metrics.rate_budget_ratio.toFixed(2) + "x";
+            document.getElementById("stat-words").innerText = data.metrics.word_count;
+            document.getElementById("stat-keyword-ratio").innerText = (data.metrics.keyword_match_ratio * 100).toFixed(0) + "%";
+        }
+
+        function renderCompetitorResults(data, payload) {
+            const resultsState = document.getElementById("results-state");
+            resultsState.classList.remove("hidden");
+            
+            // Enable and select competitors tab
+            const compBtn = document.getElementById("tab-btn-competitors");
+            compBtn.disabled = false;
+            switchTab('competitors');
+            
+            // 1. Summaries
+            document.getElementById("comp-rank-number").innerText = "#" + data.user_rank;
+            document.getElementById("comp-relative-prob").innerText = data.relative_probability.toFixed(1) + "%";
+            
+            // 2. Leaderboard Table
+            const tbody = document.getElementById("leaderboard-body");
+            tbody.innerHTML = "";
+            
+            data.leaderboard.forEach((item, idx) => {
+                const tr = document.createElement("tr");
+                if (item.is_user) {
+                    tr.className = "user-row";
+                }
+                
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td><strong>${item.name}</strong>${item.is_user ? ' (You)' : ''}<br><span class="comp-city">${item.city}</span></td>
+                    <td>₹${item.rate.toLocaleString('en-IN')}</td>
+                    <td>${item.rating.toFixed(1)}</td>
+                    <td>${item.jss}%</td>
+                    <td>${item.skill_overlap}%</td>
+                    <td>${item.score}%</td>
+                    <td><strong>${item.relative_prob}%</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            // 3. Competitive Insights
+            const insightsList = document.getElementById("insights-list");
+            insightsList.innerHTML = "";
+            
+            data.insights.forEach(insight => {
+                const li = document.createElement("li");
+                
+                if (insight.includes("significantly higher") || insight.includes("beat them")) {
+                    li.className = "sugg-item sugg-warning";
+                } else if (insight.includes("aligned")) {
+                    li.className = "sugg-item sugg-success";
+                } else {
+                    li.className = "sugg-item sugg-info";
+                }
+                
+                li.innerText = insight;
+                insightsList.appendChild(li);
+            });
+        }
+
+        function switchTab(tabId) {
+            const tabIndividual = document.getElementById("tab-individual");
+            const tabCompetitors = document.getElementById("tab-competitors");
+            const btnIndividual = document.getElementById("tab-btn-individual");
+            const btnCompetitors = document.getElementById("tab-btn-competitors");
+            
+            if (tabId === 'individual') {
+                tabIndividual.classList.remove("hidden");
+                tabCompetitors.classList.add("hidden");
+                btnIndividual.classList.add("active");
+                btnCompetitors.classList.remove("active");
+            } else {
+                tabIndividual.classList.add("hidden");
+                tabCompetitors.classList.remove("hidden");
+                btnIndividual.classList.remove("active");
+                btnCompetitors.classList.add("active");
+            }
+        }
+
+        function animateProgressBar(fillId, textId, value) {
+            const fill = document.getElementById(fillId);
+            const text = document.getElementById(textId);
+            
+            fill.style.width = "0%";
+            text.innerText = "0%";
+            
+            setTimeout(() => {
+                fill.style.width = value + "%";
+                text.innerText = value.toFixed(0) + "%";
+            }, 100);
+        }
+
+        function toggleProfileFallback() {
+            const area = document.getElementById("profile-fallback-area");
+            const link = document.getElementById("profile-toggle-link");
+            if (area.classList.contains("hidden")) {
+                area.classList.remove("hidden");
+                link.innerText = "Hide paste area";
+                document.getElementById("profile_fallback_text").focus();
+            } else {
+                area.classList.add("hidden");
+                link.innerText = "Or paste profile text directly";
+            }
+        }
+
+        async function importJobFromRawText() {
+            const textarea = document.getElementById("job_fallback_text");
+            const btn = document.getElementById("job-fallback-parse-btn");
+            const statusEl = document.getElementById("job-import-status");
+            
+            const text = textarea.value.trim();
+            if (!text) {
+                alert("Please paste the job text first.");
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerText = "Parsing...";
+            statusEl.className = "import-status";
+            statusEl.innerText = "Extracting structured job parameters with Gemini...";
+            statusEl.classList.remove("hidden");
+            
+            try {
+                const res = await fetch("/api/import-job-text", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text })
+                });
+                
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || "Failed to parse text");
+                }
+                
+                const data = await res.json();
+                
+                document.getElementById("job_title").value = data.title || "";
+                document.getElementById("job_budget").value = data.budget || "";
+                document.getElementById("job_skills").value = data.skills || "";
+                document.getElementById("job_description").value = data.description || "";
+                
+                statusEl.className = "import-status success";
+                statusEl.innerText = "Success! Job posting details populated.";
+                
+                textarea.value = ""; // Clear input
+            } catch (e) {
+                statusEl.className = "import-status error";
+                statusEl.innerText = "Parsing failed: " + e.message;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Parse Text";
+            }
+        }
+
+
+
+        async function importProfileFromRawText() {
+            const textarea = document.getElementById("profile_fallback_text");
+            const btn = document.getElementById("profile-fallback-parse-btn");
+            const statusEl = document.getElementById("profile-import-status");
+            
+            const text = textarea.value.trim();
+            if (!text) {
+                alert("Please paste the profile text first.");
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerText = "Parsing...";
+            statusEl.className = "import-status";
+            statusEl.innerText = "Extracting structured profile parameters with Gemini...";
+            statusEl.classList.remove("hidden");
+            
+            try {
+                const res = await fetch("/api/import-profile-text", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text })
+                });
+                
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || "Failed to parse text");
+                }
+                
+                const data = await res.json();
+                populateProfileFields(data);
+                
+                statusEl.className = "import-status success";
+                statusEl.innerText = "Success! Freelancer profile details populated.";
+                
+                // Hide fallback area on success
+                document.getElementById("profile-fallback-area").classList.add("hidden");
+                document.getElementById("profile-toggle-link").innerText = "Or paste profile text directly";
+                textarea.value = ""; // Clear input
+            } catch (e) {
+                statusEl.className = "import-status error";
+                statusEl.innerText = "Parsing failed: " + e.message;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Parse Text";
+            }
+        }
+
+        async function importProfileFromFile() {
+            const fileInput = document.getElementById("resume_file_input");
+            const statusEl = document.getElementById("profile-import-status");
+            const uploadText = document.getElementById("file-upload-text");
+            
+            if (fileInput.files.length === 0) return;
+            const file = fileInput.files[0];
+            
+            uploadText.innerText = "⏳ Ingesting " + file.name + "...";
+            statusEl.className = "import-status";
+            statusEl.innerText = "Reading document and parsing resume structured layout with Gemini...";
+            statusEl.classList.remove("hidden");
+            
+            const formData = new FormData();
+            formData.append("file", file);
+            
+            try {
+                const res = await fetch("/api/import-profile-file", {
+                    method: "POST",
+                    body: formData
+                });
+                
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || "Failed to parse file");
+                }
+                
+                const data = await res.json();
+                populateProfileFields(data);
+                
+                statusEl.className = "import-status success";
+                statusEl.innerText = "Success! Resume details parsed and populated.";
+            } catch (e) {
+                statusEl.className = "import-status error";
+                statusEl.innerText = "Failed to parse resume: " + e.message;
+            } finally {
+                uploadText.innerText = "📄 Import from Resume (PDF / DOCX)";
+                fileInput.value = ""; // Clear file selector
+            }
+        }
+
+        function populateProfileFields(data) {
+            document.getElementById("freelancer_rate").value = (data.rate !== null && data.rate !== undefined) ? data.rate : "";
+            document.getElementById("freelancer_rating").value = (data.rating !== null && data.rating !== undefined) ? data.rating : "";
+            
+            let jssVal = data.jss;
+            if (jssVal !== null && jssVal !== undefined) {
+                if (jssVal <= 1.0) {
+                    jssVal = Math.round(jssVal * 100);
+                }
+                document.getElementById("freelancer_jss").value = jssVal;
+            } else {
+                document.getElementById("freelancer_jss").value = "";
+            }
+            
+            document.getElementById("freelancer_skills").value = data.skills || "";
+            document.getElementById("freelancer_bio").value = data.bio || "";
+        }
+
+        function resetResults() {
+            document.getElementById("empty-state").classList.remove("hidden");
+            document.getElementById("results-state").classList.add("hidden");
+            document.getElementById("loading-state").classList.add("hidden");
+            document.getElementById("template-select").value = "";
+            document.getElementById("legitimacy-card-ui").classList.add("hidden");
+            
+            // Reset tabs
+            document.getElementById("tab-btn-competitors").disabled = true;
+            switchTab('individual');
+        }
+
+        async function runLegitimacyScan() {
+            const companyName = document.getElementById("company_name").value.trim();
+            const companyUrl = document.getElementById("company_url").value.trim();
+            const jobDescription = document.getElementById("job_description").value;
+            
+            const card = document.getElementById("legitimacy-card-ui");
+            
+            try {
+                const res = await fetch("/api/check-legitimacy", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        company_name: companyName,
+                        company_url: companyUrl,
+                        job_description: jobDescription
+                    })
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    renderLegitimacyResults(data);
+                } else {
+                    console.error("Legitimacy API returned error");
+                    card.classList.add("hidden");
+                }
+            } catch (e) {
+                console.error("Failed to run legitimacy check:", e);
+                card.classList.add("hidden");
+            }
+        }
+
+        function renderLegitimacyResults(data) {
+            const card = document.getElementById("legitimacy-card-ui");
+            const badge = document.getElementById("risk-badge");
+            const scoreText = document.getElementById("risk-score-text");
+            const notesText = document.getElementById("legitimacy-notes-text");
+            const flagsSection = document.getElementById("red-flags-section");
+            const flagsList = document.getElementById("red-flags-list");
+            const notesList = document.getElementById("verification-notes-list");
+            
+            // Set risk badge level and class
+            badge.innerText = data.risk_level + " RISK";
+            badge.className = "risk-badge";
+            if (data.risk_level === "HIGH") {
+                badge.classList.add("risk-high");
+            } else if (data.risk_level === "MEDIUM") {
+                badge.classList.add("risk-med");
+            } else {
+                badge.classList.add("risk-low");
+            }
+            
+            scoreText.innerText = "Legitimacy Score: " + data.legitimacy_score + "%";
+            
+            // Set general description notes
+            if (data.risk_level === "HIGH") {
+                notesText.innerText = "Warning: High risk of fraudulent job listing! Avoid providing security deposits, insurance fees, or cashing checks.";
+            } else if (data.risk_level === "MEDIUM") {
+                notesText.innerText = "Caution: Medium risk detected. Some warnings or missing presence indicators were found.";
+            } else {
+                notesText.innerText = "Low risk detected. Listing matches legitimate corporate patterns and verified domain presence.";
+            }
+            
+            // Populate Red Flags
+            flagsList.innerHTML = "";
+            if (data.red_flags && data.red_flags.length > 0) {
+                data.red_flags.forEach(flag => {
+                    const li = document.createElement("li");
+                    li.className = "flag-item";
+                    li.innerHTML = `<span class="flag-icon">⚠️</span> <span>${flag}</span>`;
+                    flagsList.appendChild(li);
+                });
+                flagsSection.classList.remove("hidden");
+            } else {
+                flagsSection.classList.add("hidden");
+            }
+            
+            // Populate Verification Details
+            notesList.innerHTML = "";
+            if (data.verification_notes && data.verification_notes.length > 0) {
+                data.verification_notes.forEach(note => {
+                    const li = document.createElement("li");
+                    li.innerText = note;
+                    notesList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement("li");
+                li.innerText = "No technical verification logs available.";
+                notesList.appendChild(li);
+            }
+            
+            card.classList.remove("hidden");
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            checkModelStatus();
+            setInterval(checkModelStatus, 10000);
+        });
+    </script>
+</body>
+</html>
